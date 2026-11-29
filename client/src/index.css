@@ -180,6 +180,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .code-editor { min-height: 320px; resize: vertical; white-space: pre; }
 .stdin-editor { min-height: 78px; resize: vertical; color: #e5eee7; font-size: 16px; }
 .code-editor:focus, .stdin-editor:focus { border-color: #7cbe91; outline: 2px solid #a6f3c133; }
+.no-input-note { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 12px; border: 1px solid #29352d; border-radius: 7px; color: #aebbb1; background: #0c110e; font-size: 12px; }
+.no-input-note .online-dot { flex: 0 0 auto; }
 .practice-run { align-self: flex-start; min-height: 42px; font-size: 12px; }
 .output-panel { overflow: hidden; border: 1px solid #29332c; border-radius: 8px; background: #090c0a; }
 .output-panel > .practice-label { padding: 10px 12px; border-bottom: 1px solid #202822; }
