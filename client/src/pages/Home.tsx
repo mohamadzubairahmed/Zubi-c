@@ -195,6 +195,7 @@ export default function Home() {
         <a className="brand" href="/" aria-label="ZUBI-C home">
           <span className="brand-mark"><Code2 size={20} strokeWidth={2.4} /></span>
           <span className="brand-name">ZUBI<span>-</span>C</span>
+          <span className="brand-credit">Made by <strong>Zubair</strong></span>
         </a>
         <div className="topbar-center">
           <span className="topbar-dot" />
@@ -313,7 +314,7 @@ export default function Home() {
               >Next question <ChevronRight size={14} /></button>
             </div>
           </div>
-          <footer className="page-footer"><span>ZUBI-C</span><span>Fixed C question bank · Made by Zubeir</span></footer>
+          <footer className="page-footer"><span>ZUBI-C</span><span>Fixed C question bank · Made by Zubair</span></footer>
         </main>
       </div>
     </div>

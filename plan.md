@@ -2,7 +2,7 @@
 
 ## Product and implementation
 
-Build ZUBI-C as a black-themed, responsive C practice site based on the user-provided 46-page PPS/CPDS question bank. Present its 41 fixed questions under three units (19, 18, and 4 questions). Store the question bank as read-only source data; provide no interface for editing question text. For each selected question, load editable sample C code, then show a native input text area, Run action, and output directly below. Persist code and input drafts separately per question in local storage. The native input area opens the phone keyboard without relying on a third-party editor iframe. The Express server validates request sizes and rate-limits compile requests before forwarding C code and stdin to Wandbox's sandboxed compile API; it returns program/compiler output to the UI. Display the requested “Made by Zubeir” credit.
+Build ZUBI-C as a black-themed, responsive C practice site based on the user-provided 46-page PPS/CPDS question bank. Present its 41 fixed questions under three units (19, 18, and 4 questions). Store the question bank as read-only source data; provide no interface for editing question text. For each selected question, load editable sample C code, then show a native input text area, Run action, and output directly below. Persist code and input drafts separately per question in local storage. The native input area opens the phone keyboard without relying on a third-party editor iframe. The Express server validates request sizes and rate-limits compile requests before forwarding C code and stdin to Wandbox's sandboxed compile API; it returns program/compiler output to the UI. Display “Made by Zubair” as a large, colorful byline beside the ZUBI-C brand at the top of the page.
 
 ## Design
 

@@ -67,10 +67,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 
 .zubi-app { min-height: 100vh; background: #090b0a; }
 .topbar { height: 64px; position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; border-bottom: 1px solid #1c231f; background: rgba(9, 11, 10, .94); backdrop-filter: blur(14px); }
-.brand { display: inline-flex; align-items: center; gap: 10px; min-width: 215px; color: #f2f5f2; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: #f2f5f2; text-decoration: none; }
 .brand-mark { display: grid; place-items: center; width: 31px; height: 31px; color: #a6f3c1; border: 1px solid #31463a; border-radius: 9px; background: #121a15; }
 .brand-name { font-size: 17px; font-weight: 790; letter-spacing: .08em; }
 .brand-name span { color: #a6f3c1; }
+.brand-credit { margin-left: 3px; background: linear-gradient(100deg, #5ce1e6 0%, #86efac 25%, #fde047 50%, #fb7185 74%, #c084fc 100%); background-clip: text; color: transparent; font-size: 17px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; -webkit-background-clip: text; }
+.brand-credit strong { font-weight: 900; }
 .topbar-center { display: flex; align-items: center; gap: 10px; color: #aab4ac; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; letter-spacing: .12em; }
 .topbar-dot, .online-dot, .save-status > span { width: 7px; height: 7px; border-radius: 50%; background: #a6f3c1; box-shadow: 0 0 10px #a6f3c159; }
 .topbar-divider { color: #4b554e; }
@@ -198,14 +200,14 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 @media (max-width: 1100px) { .app-layout { grid-template-columns: 250px minmax(0, 1fr); } .sidebar { padding-right: 12px; padding-left: 12px; } .workspace { padding-right: 26px; padding-left: 26px; } .topbar { padding-right: 22px; padding-left: 22px; } }
 @media (max-width: 760px) {
   .topbar { height: 58px; padding: 0 15px; }
-  .brand { min-width: 0; }
+  .brand { gap: 7px; }
   .brand-name { font-size: 15px; }
+  .brand-credit { margin-left: 1px; font-size: 14px; }
   .brand-mark { width: 29px; height: 29px; }
   .topbar-center { gap: 7px; font-size: 8px; letter-spacing: .08em; }
   .topbar-course { display: none; }
   .topbar-divider { display: none; }
-  .compiler-link { min-width: 0; font-size: 0; }
-  .compiler-link svg { width: 17px; height: 17px; }
+  .compiler-link { display: none; }
   .app-layout { display: block; min-height: calc(100vh - 58px); }
   .sidebar { display: none; }
   .workspace { padding: 17px 15px 24px; }
@@ -235,8 +237,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 @media (max-width: 420px) {
   .topbar { padding: 0 11px; }
-  .topbar-center { font-size: 7px; }
+  .topbar-center { display: none; }
   .brand { gap: 7px; }
+  .brand-credit { font-size: 15px; }
   .workspace { padding-right: 11px; padding-left: 11px; }
   .fixed-pill { padding: 4px 6px; font-size: 7px; }
   .breadcrumbs { gap: 5px; font-size: 9px; }
