@@ -153,6 +153,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .compiler-caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; padding: 7px 17px; color: #7f8b82; font-size: 9px; }
 .save-status { display: inline-flex; align-items: center; gap: 6px; color: #758278; white-space: nowrap; }
 .save-status > span { width: 5px; height: 5px; }
+.run-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0 12px 10px; overflow: hidden; border: 1px solid #242d27; border-radius: 8px; background: #222a25; }
+.run-step { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 12px; background: #111512; }
+.run-step-number { color: #a6f3c1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; }
+.run-step strong, .run-step small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.run-step strong { color: #ccd7cf; font-size: 9px; font-weight: 650; }
+.run-step small { margin-top: 3px; color: #718077; font-size: 8px; }
 .compiler-frame-wrap { position: relative; min-height: 540px; background: #0d100e; }
 .compiler-frame { display: block; width: 100%; height: 575px; border: 0; background: #0d100e; }
 .compiler-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; color: #849188; background: #0d100e; font-size: 11px; pointer-events: none; }
@@ -202,6 +208,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .reset-button { padding: 0 7px; font-size: 9px; }
   .run-button { padding: 0 9px; font-size: 9px; }
   .compiler-caption { align-items: flex-start; flex-direction: column; gap: 6px; padding: 9px 12px; }
+  .run-steps { grid-template-columns: 1fr; gap: 1px; margin: 0 9px 9px; }
+  .run-step { padding: 8px 10px; }
+  .run-step small { white-space: normal; }
   .compiler-frame-wrap { min-height: 570px; }
   .compiler-frame { height: 610px; }
   .compiler-footer { padding: 0 9px; font-size: 8px; }

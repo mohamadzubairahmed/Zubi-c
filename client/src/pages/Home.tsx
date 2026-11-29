@@ -297,8 +297,13 @@ export default function Home() {
               </div>
             </div>
             <div className="compiler-caption">
-              <span>Edit your C code in the embedded editor. Enter input in its STDIN panel; output appears below when you run.</span>
+              <span>1. Starter code is loaded. 2. Enter your values in STDIN. 3. Run to see the output in Result below.</span>
               <span className="save-status"><span /> Draft saves per question</span>
+            </div>
+            <div className="run-steps" aria-label="How to run this question">
+              <div className="run-step"><span className="run-step-number">01</span><span><strong>Code provided</strong><small>Edit the sample if you like.</small></span></div>
+              <div className="run-step"><span className="run-step-number">02</span><span><strong>Enter values</strong><small>Type them in the STDIN box.</small></span></div>
+              <div className="run-step"><span className="run-step-number">03</span><span><strong>Run &amp; view output</strong><small>Results appear in the panel below.</small></span></div>
             </div>
             <div className="compiler-frame-wrap">
               <iframe
@@ -338,7 +343,7 @@ export default function Home() {
               >Next question <ChevronRight size={14} /></button>
             </div>
           </div>
-          <footer className="page-footer"><span>ZUBI-C</span><span>Fixed C question bank · built for practice</span></footer>
+          <footer className="page-footer"><span>ZUBI-C</span><span>Fixed C question bank · Made by Zubeir</span></footer>
         </main>
       </div>
     </div>

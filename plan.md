@@ -2,7 +2,7 @@
 
 ## Product and implementation
 
-Build ZUBI-C as a black-themed, responsive C practice site based on the user-provided 46-page PPS/CPDS question bank. Present its 41 fixed questions under three units (19, 18, and 4 questions). Store the question bank as read-only source data; provide no interface for editing question text. Learners can browse/search the questions, edit code in an embedded compiler, enter stdin, and run it to see the runner's output. The selected question and progress persist locally. Compiler integration uses OneCompiler's documented C editor iframe, which performs the isolated compile/run; the website does not execute learner code on its own server. A run button sends the documented trigger event to that iframe. Code changes are captured only from the trusted compiler iframe origin and stored by question ID.
+Build ZUBI-C as a black-themed, responsive C practice site based on the user-provided 46-page PPS/CPDS question bank. Present its 41 fixed questions under three units (19, 18, and 4 questions). Store the question bank as read-only source data; provide no interface for editing question text. For each selected question, load its C starter code first; guide learners to enter values in the compiler's STDIN section, then run and read output in its Result section. The selected question and code drafts persist locally. Compiler integration uses OneCompiler's documented C editor iframe, which performs the isolated compile/run; the website does not execute learner code on its own server. The run button sends the documented trigger event to that iframe. Code changes are captured only from the trusted compiler iframe origin and stored by question ID. Display the requested “Made by Zubeir” credit.
 
 ## Design
 
@@ -22,7 +22,7 @@ Build ZUBI-C as a black-themed, responsive C practice site based on the user-pro
 ## Project structure
 
 - `client/src/data/question-bank.ts`: fixed unit/question metadata, read-only prompt copy, sample stdin hints, and default C snippets.
-- `client/src/pages/Home.tsx`: question navigation, fixed prompt display, local per-question code persistence, and OneCompiler iframe messaging.
+- `client/src/pages/Home.tsx`: question navigation, fixed prompt display, local per-question code persistence, OneCompiler iframe messaging, run-order instructions, and author credit.
 - `client/src/index.css`: dark visual system, compiler frame, and responsive layouts.
 - `server/_core/index.ts`: retain starter server and health route; code execution remains with the embedded compiler provider.
 - `client/public/manus-routes.json`: current static website route manifest served at `/manus-routes.json`.
