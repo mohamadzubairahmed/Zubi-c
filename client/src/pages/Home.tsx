@@ -189,6 +189,26 @@ export default function Home() {
     }, 80);
   };
 
+  const openFullScreenCompiler = () => {
+    const compilerWindow = window.open(compilerUrl, "_blank");
+    if (!compilerWindow) return;
+    const code = codeById[activeQuestion.id] ?? activeQuestion.code;
+    const message = {
+      eventType: "populateCode",
+      language: "c",
+      files: [{ name: "main.c", content: code }],
+    };
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      if (compilerWindow.closed || attempts >= 20) {
+        window.clearInterval(timer);
+        return;
+      }
+      compilerWindow.postMessage(message, COMPILER_ORIGIN);
+      attempts += 1;
+    }, 350);
+  };
+
   const resetCode = () => {
     setCodeById((previous) => {
       const next = { ...previous };
@@ -290,6 +310,9 @@ export default function Home() {
                 <div><h3>Code workspace</h3><p>C · GCC · stdin enabled</p></div>
               </div>
               <div className="compiler-actions">
+                <button className="fullscreen-button" type="button" onClick={openFullScreenCompiler}>
+                  <ExternalLink size={13} /> Full screen
+                </button>
                 <button className="reset-button" type="button" onClick={resetCode} title="Restore this question's sample code">Reset code</button>
                 <button className="run-button" type="button" onClick={runCode} disabled={!frameReady}>
                   <Play size={14} fill="currentColor" /> {frameReady ? "Run code" : "Loading compiler"}
@@ -297,7 +320,7 @@ export default function Home() {
               </div>
             </div>
             <div className="compiler-caption">
-              <span>1. Starter code is loaded. 2. Enter your values in STDIN. 3. Run to see the output in Result below.</span>
+              <span>1. Starter code is loaded. 2. Enter your values in STDIN. 3. Run to see the output in Result below. On mobile, open full screen if the keyboard will not appear.</span>
               <span className="save-status"><span /> Draft saves per question</span>
             </div>
             <div className="run-steps" aria-label="How to run this question">

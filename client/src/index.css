@@ -145,6 +145,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .compiler-title-group h3 { margin: 0; color: #e4ebe5; font-size: 12px; font-weight: 620; }
 .compiler-title-group p { margin: 4px 0 0; color: #77847a; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; }
 .compiler-actions { display: flex; align-items: center; gap: 8px; }
+.fullscreen-button { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 9px; border: 1px solid #344b3b; border-radius: 6px; color: #b8e8c5; background: #141b16; font-size: 9px; }
+.fullscreen-button:hover { border-color: #678873; background: #18231b; }
 .reset-button { height: 32px; padding: 0 10px; border: 1px solid #2a322d; border-radius: 6px; color: #9da89f; background: #121613; font-size: 10px; }
 .reset-button:hover { border-color: #4a584e; color: #e1ebe2; }
 .run-button { display: inline-flex; align-items: center; gap: 7px; height: 33px; padding: 0 12px; border: 1px solid #a6f3c1; border-radius: 6px; color: #0a140e; background: #a6f3c1; font-size: 10px; font-weight: 700; transition: background .15s ease, transform .15s ease; }
@@ -211,8 +213,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .run-steps { grid-template-columns: 1fr; gap: 1px; margin: 0 9px 9px; }
   .run-step { padding: 8px 10px; }
   .run-step small { white-space: normal; }
-  .compiler-frame-wrap { min-height: 570px; }
-  .compiler-frame { height: 610px; }
+  .compiler-frame-wrap { min-height: 820px; overscroll-behavior: contain; }
+  .compiler-frame { height: 860px; touch-action: pan-y; }
   .compiler-footer { padding: 0 9px; font-size: 8px; }
   .workspace-bottom { align-items: flex-start; flex-direction: column; }
   .question-stepper { align-self: flex-end; }
