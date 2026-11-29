@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   BookOpen,
   Check,
   ChevronDown,
   ChevronRight,
   Code2,
-  ExternalLink,
   LockKeyhole,
   Play,
   Search,
@@ -13,10 +12,9 @@ import {
 } from "lucide-react";
 import { allQuestions, units, type Question } from "@/data/question-bank";
 
-const COMPILER_ORIGIN = "https://onecompiler.com";
 const CODE_STORAGE_KEY = "zubi-c-code-v1";
+const INPUT_STORAGE_KEY = "zubi-c-stdin-v1";
 const PROGRESS_STORAGE_KEY = "zubi-c-progress-v1";
-const compilerUrl = `${COMPILER_ORIGIN}/embed/c?theme=dark&hideLanguageSelection=true&hideNew=true&hideNewFileOption=true&hideTitle=true&hideEditorOptions=true&listenToEvents=true&codeChangeEvent=true&fontSize=14`;
 
 type SavedCode = Record<string, string>;
 
@@ -101,12 +99,12 @@ export default function Home() {
   const [selectedId, setSelectedId] = useState("u1-q1");
   const [query, setQuery] = useState("");
   const [codeById, setCodeById] = useState<SavedCode>(() => readStorage(CODE_STORAGE_KEY, {}));
+  const [stdinById, setStdinById] = useState<SavedCode>(() => readStorage(INPUT_STORAGE_KEY, {}));
+  const [output, setOutput] = useState("");
+  const [isRunning, setIsRunning] = useState(false);
   const [attempted, setAttempted] = useState<Set<string>>(
     () => new Set(readStorage<string[]>(PROGRESS_STORAGE_KEY, [])),
   );
-  const [frameReady, setFrameReady] = useState(false);
-  const [runRequested, setRunRequested] = useState(false);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   const activeQuestion = useMemo(
     () => allQuestions.find((question) => question.id === selectedId) ?? allQuestions[0],
     [selectedId],
@@ -115,98 +113,58 @@ export default function Home() {
   const activeIndex = allQuestions.findIndex((question) => question.id === activeQuestion.id);
   const completionCount = attempted.size;
 
-  useEffect(() => {
-    const handleCompilerMessage = (event: MessageEvent) => {
-      if (
-        event.origin !== COMPILER_ORIGIN ||
-        event.source !== iframeRef.current?.contentWindow ||
-        !event.data ||
-        typeof event.data !== "object"
-      ) {
-        return;
-      }
-      const files = (event.data as { files?: Array<{ name?: string; content?: string }> }).files;
-      const source = files?.find((file) => file.name?.endsWith(".c"))?.content ?? files?.[0]?.content;
-      if (typeof source !== "string") return;
-      setCodeById((previous) => {
-        const next = { ...previous, [activeQuestion.id]: source };
-        try {
-          localStorage.setItem(CODE_STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // The compiler remains usable when browser storage is unavailable.
-        }
-        return next;
-      });
-    };
-    window.addEventListener("message", handleCompilerMessage);
-    return () => window.removeEventListener("message", handleCompilerMessage);
-  }, [activeQuestion.id]);
-
-  useEffect(() => {
-    setFrameReady(false);
-    setRunRequested(false);
-  }, [activeQuestion.id]);
+  const activeCode = codeById[activeQuestion.id] ?? activeQuestion.code;
+  const activeStdin = stdinById[activeQuestion.id] ?? activeQuestion.sampleInput ?? "";
 
   const selectQuestion = (question: Question) => {
     setSelectedId(question.id);
+    setOutput("");
     setQuery("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const populateCompiler = (code: string) => {
-    iframeRef.current?.contentWindow?.postMessage(
-      {
-        eventType: "populateCode",
-        language: "c",
-        files: [{ name: "main.c", content: code }],
-      },
-      COMPILER_ORIGIN,
-    );
+  const updateCode = (value: string) => {
+    setCodeById((previous) => {
+      const next = { ...previous, [activeQuestion.id]: value };
+      try { localStorage.setItem(CODE_STORAGE_KEY, JSON.stringify(next)); } catch { /* Local persistence is optional. */ }
+      return next;
+    });
   };
 
-  const handleCompilerLoad = () => {
-    const code = codeById[activeQuestion.id] ?? activeQuestion.code;
-    // Give the embedded editor time to register its documented message listener.
-    window.setTimeout(() => {
-      populateCompiler(code);
-      setFrameReady(true);
-    }, 650);
+  const updateStdin = (value: string) => {
+    setStdinById((previous) => {
+      const next = { ...previous, [activeQuestion.id]: value };
+      try { localStorage.setItem(INPUT_STORAGE_KEY, JSON.stringify(next)); } catch { /* Local persistence is optional. */ }
+      return next;
+    });
   };
 
-  const runCode = () => {
-    if (!frameReady) return;
-    const next = new Set(attempted);
-    next.add(activeQuestion.id);
-    setAttempted(next);
+  const runCode = async () => {
+    setIsRunning(true);
+    setOutput("Compiling and running…");
     try {
-      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify([...next]));
-    } catch {
-      // Progress tracking is optional; execution remains available.
-    }
-    setRunRequested(true);
-    window.setTimeout(() => {
-      iframeRef.current?.contentWindow?.postMessage({ eventType: "triggerRun" }, COMPILER_ORIGIN);
-    }, 80);
-  };
-
-  const openFullScreenCompiler = () => {
-    const compilerWindow = window.open(compilerUrl, "_blank");
-    if (!compilerWindow) return;
-    const code = codeById[activeQuestion.id] ?? activeQuestion.code;
-    const message = {
-      eventType: "populateCode",
-      language: "c",
-      files: [{ name: "main.c", content: code }],
-    };
-    let attempts = 0;
-    const timer = window.setInterval(() => {
-      if (compilerWindow.closed || attempts >= 20) {
-        window.clearInterval(timer);
-        return;
+      const response = await fetch("/api/compile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: activeCode, stdin: activeStdin }),
+      });
+      const result = await response.json() as { output?: string; error?: string; compilerOutput?: string; exitCode?: string | number };
+      if (!response.ok) throw new Error(result.error ?? "The compiler could not run this code.");
+      const lines = [result.output?.trimEnd(), result.compilerOutput?.trimEnd()].filter(Boolean);
+      setOutput(lines.join("\n") || (result.exitCode === "0" || result.exitCode === 0 ? "Program finished with no output." : `Program exited with code ${result.exitCode ?? "unknown"}.`));
+      const next = new Set(attempted);
+      next.add(activeQuestion.id);
+      setAttempted(next);
+      try {
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // Progress tracking is optional; execution remains available.
       }
-      compilerWindow.postMessage(message, COMPILER_ORIGIN);
-      attempts += 1;
-    }, 350);
+    } catch (error) {
+      setOutput(error instanceof Error ? error.message : "Something went wrong while running your code.");
+    } finally {
+      setIsRunning(false);
+    }
   };
 
   const resetCode = () => {
@@ -220,7 +178,6 @@ export default function Home() {
       }
       return next;
     });
-    populateCompiler(activeQuestion.code);
   };
 
   const copySampleInput = async () => {
@@ -245,9 +202,7 @@ export default function Home() {
           <span className="topbar-divider">/</span>
           <span className="topbar-course">PPS / CPDS · MID-1</span>
         </div>
-        <a className="compiler-link" href="https://onecompiler.com/c" target="_blank" rel="noreferrer">
-          <span>Powered by OneCompiler</span><ExternalLink size={14} />
-        </a>
+        <span className="compiler-link">C COMPILER · GCC</span>
       </header>
 
       <div className="app-layout">
@@ -303,48 +258,40 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="compiler-panel" aria-label="C editor and compiler output">
+          <section className="compiler-panel" aria-label="C code, input, and output">
             <div className="compiler-heading">
               <div className="compiler-title-group">
                 <div className="terminal-icon"><TerminalSquare size={17} /></div>
-                <div><h3>Code workspace</h3><p>C · GCC · stdin enabled</p></div>
+                <div><h3>Code workspace</h3><p>Code → Input → Output</p></div>
               </div>
               <div className="compiler-actions">
-                <button className="fullscreen-button" type="button" onClick={openFullScreenCompiler}>
-                  <ExternalLink size={13} /> Full screen
-                </button>
                 <button className="reset-button" type="button" onClick={resetCode} title="Restore this question's sample code">Reset code</button>
-                <button className="run-button" type="button" onClick={runCode} disabled={!frameReady}>
-                  <Play size={14} fill="currentColor" /> {frameReady ? "Run code" : "Loading compiler"}
-                </button>
               </div>
             </div>
             <div className="compiler-caption">
-              <span>1. Starter code is loaded. 2. Enter your values in STDIN. 3. Run to see the output in Result below. On mobile, open full screen if the keyboard will not appear.</span>
+              <span>Edit the sample, type your values in the input box, then tap Run.</span>
               <span className="save-status"><span /> Draft saves per question</span>
             </div>
-            <div className="run-steps" aria-label="How to run this question">
-              <div className="run-step"><span className="run-step-number">01</span><span><strong>Code provided</strong><small>Edit the sample if you like.</small></span></div>
-              <div className="run-step"><span className="run-step-number">02</span><span><strong>Enter values</strong><small>Type them in the STDIN box.</small></span></div>
-              <div className="run-step"><span className="run-step-number">03</span><span><strong>Run &amp; view output</strong><small>Results appear in the panel below.</small></span></div>
-            </div>
-            <div className="compiler-frame-wrap">
-              <iframe
-                key={activeQuestion.id}
-                ref={iframeRef}
-                className="compiler-frame"
-                title={`OneCompiler C editor for ${activeQuestion.title}`}
-                src={compilerUrl}
-                onLoad={handleCompilerLoad}
-                loading="eager"
-                referrerPolicy="no-referrer"
-                allow="clipboard-read; clipboard-write"
-              />
-              {!frameReady && <div className="compiler-loading"><span className="loading-ring" /><span>Connecting to C compiler…</span></div>}
+            <div className="practice-flow">
+              <label className="practice-field">
+                <span className="practice-label"><Code2 size={14} /> CODE <small>Edit the sample program</small></span>
+                <textarea className="code-editor" value={activeCode} onChange={(event) => updateCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label="C code editor" />
+              </label>
+              <label className="practice-field">
+                <span className="practice-label"><TerminalSquare size={14} /> INPUT <small>Tap here to type values</small></span>
+                <textarea className="stdin-editor" value={activeStdin} onChange={(event) => updateStdin(event.target.value)} placeholder="Enter input values here…" rows={3} autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" aria-label="Program input values" />
+              </label>
+              <button className="run-button practice-run" type="button" onClick={runCode} disabled={isRunning}>
+                <Play size={14} fill="currentColor" /> {isRunning ? "Running…" : "Run code"}
+              </button>
+              <section className="output-panel" aria-live="polite" aria-label="Program output">
+                <div className="practice-label"><span className="online-dot" /> OUTPUT <small>Program result appears here</small></div>
+                <pre className="output-text">{output || "Your output will appear here after you run the code."}</pre>
+              </section>
             </div>
             <div className="compiler-footer">
-              <span><span className="online-dot" /> Compiler ready {runRequested ? "· Run requested — see output above" : "· Ready to run"}</span>
-              <a href="https://onecompiler.com/apis/embed-editor" target="_blank" rel="noreferrer">About this compiler <ExternalLink size={12} /></a>
+              <span><span className="online-dot" /> C compiler · input stays editable on your phone</span>
+              <span>Made by Zubeir</span>
             </div>
           </section>
 

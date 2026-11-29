@@ -15,6 +15,47 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+  const compileRate = new Map<string, { count: number; resetAt: number }>();
+  app.post("/api/compile", async (req, res) => {
+    const ip = req.ip || "unknown";
+    const now = Date.now();
+    const current = compileRate.get(ip);
+    if (!current || now >= current.resetAt) compileRate.set(ip, { count: 1, resetAt: now + 60_000 });
+    else if (current.count >= 20) return res.status(429).json({ error: "Too many runs. Please wait a minute and try again." });
+    else current.count += 1;
+
+    const { code, stdin } = req.body ?? {};
+    if (typeof code !== "string" || code.length === 0 || code.length > 100_000) {
+      return res.status(400).json({ error: "Code must be between 1 and 100,000 characters." });
+    }
+    if (typeof stdin !== "string" || stdin.length > 5_000) {
+      return res.status(400).json({ error: "Input must be text no longer than 5,000 characters." });
+    }
+
+    try {
+      const upstream = await fetch("https://wandbox.org/api/compile.json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(20_000),
+        body: JSON.stringify({ compiler: "gcc-12.3.0-c", code, stdin, save: false }),
+      });
+      if (!upstream.ok) return res.status(502).json({ error: "The C compiler service is temporarily unavailable. Please try again." });
+      const result = await upstream.json() as {
+        status?: string;
+        compiler_output?: string;
+        compiler_error?: string;
+        compiler_message?: string;
+        program_output?: string;
+        program_error?: string;
+        program_message?: string;
+      };
+      const compileText = result.compiler_error || result.compiler_output || result.compiler_message || "";
+      const runText = result.program_output || result.program_message || result.program_error || "";
+      res.json({ output: runText, compilerOutput: compileText, exitCode: result.status ?? "unknown" });
+    } catch {
+      res.status(502).json({ error: "Could not reach the C compiler. Check your connection and try again." });
+    }
+  });
   app.get("/api/platform/config.js", (_req, res) => {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
   });

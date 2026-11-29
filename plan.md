@@ -2,7 +2,7 @@
 
 ## Product and implementation
 
-Build ZUBI-C as a black-themed, responsive C practice site based on the user-provided 46-page PPS/CPDS question bank. Present its 41 fixed questions under three units (19, 18, and 4 questions). Store the question bank as read-only source data; provide no interface for editing question text. For each selected question, load its C starter code first; guide learners to enter values in the compiler's STDIN section, then run and read output in its Result section. Make the phone compiler area taller and provide a full-screen OneCompiler fallback carrying the selected question's code, for cases where the Android embedded frame will not open the keyboard. The selected question and code drafts persist locally. Compiler integration uses OneCompiler's documented C editor iframe, which performs the isolated compile/run; the website does not execute learner code on its own server. The run button sends the documented trigger event to that iframe. Code changes are captured only from the trusted compiler iframe origin and stored by question ID. Display the requested “Made by Zubeir” credit.
+Build ZUBI-C as a black-themed, responsive C practice site based on the user-provided 46-page PPS/CPDS question bank. Present its 41 fixed questions under three units (19, 18, and 4 questions). Store the question bank as read-only source data; provide no interface for editing question text. For each selected question, load editable sample C code, then show a native input text area, Run action, and output directly below. Persist code and input drafts separately per question in local storage. The native input area opens the phone keyboard without relying on a third-party editor iframe. The Express server validates request sizes and rate-limits compile requests before forwarding C code and stdin to Wandbox's sandboxed compile API; it returns program/compiler output to the UI. Display the requested “Made by Zubeir” credit.
 
 ## Design
 
@@ -22,11 +22,11 @@ Build ZUBI-C as a black-themed, responsive C practice site based on the user-pro
 ## Project structure
 
 - `client/src/data/question-bank.ts`: fixed unit/question metadata, read-only prompt copy, sample stdin hints, and default C snippets.
-- `client/src/pages/Home.tsx`: question navigation, fixed prompt display, local per-question code persistence, OneCompiler iframe messaging, run-order instructions, and author credit.
-- `client/src/index.css`: dark visual system, compiler frame, and responsive layouts.
-- `server/_core/index.ts`: retain starter server and health route; code execution remains with the embedded compiler provider.
+- `client/src/pages/Home.tsx`: question navigation, fixed prompt display, local per-question code/input persistence, native editor/input/output fields, and author credit.
+- `client/src/index.css`: dark visual system, code/input/output fields, and responsive layouts.
+- `server/_core/index.ts`: health route and bounded server-side compile proxy to the external C sandbox API.
 - `client/public/manus-routes.json`: current static website route manifest served at `/manus-routes.json`.
 
 ## Dependencies and constraints
 
-Use the installed React/TypeScript stack and OneCompiler's documented iframe interface. The embedded runner requires network access to `onecompiler.com`; its editor, stdin, execution, and output are served by OneCompiler. Follow its iframe messaging contract, validate message origin/source, and do not attempt to read the cross-origin compiler DOM. Do not introduce local arbitrary-code execution or require a provider API key. Question text ships as static application data and is not user-editable.
+Use the installed React/TypeScript stack and a server-side proxy to Wandbox's C compile endpoint. The browser sends the C source and stdin only to the same-origin server route; the server fixes the compiler to GCC and applies source/input size limits, request rate limits, and an upstream timeout. Do not execute arbitrary learner code directly in the website server. Question text ships as static application data and is not user-editable.

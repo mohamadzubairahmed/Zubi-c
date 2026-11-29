@@ -170,6 +170,18 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .compiler-footer > span { display: inline-flex; align-items: center; gap: 7px; }
 .compiler-footer .online-dot { width: 6px; height: 6px; }
 .compiler-footer a { display: inline-flex; align-items: center; gap: 5px; color: #78867c; text-decoration: none; }
+.practice-flow { display: flex; flex-direction: column; gap: 11px; padding: 12px; }
+.practice-field { display: flex; flex-direction: column; gap: 7px; }
+.practice-label { display: flex; align-items: center; gap: 7px; color: #a6f3c1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+.practice-label small { color: #748078; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 10px; font-weight: 400; letter-spacing: 0; }
+.code-editor, .stdin-editor, .output-text { width: 100%; margin: 0; padding: 12px; border: 1px solid #2b342e; border-radius: 7px; color: #dce9df; background: #090c0a; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 2; }
+.code-editor { min-height: 320px; resize: vertical; white-space: pre; }
+.stdin-editor { min-height: 78px; resize: vertical; color: #e5eee7; font-size: 16px; }
+.code-editor:focus, .stdin-editor:focus { border-color: #7cbe91; outline: 2px solid #a6f3c133; }
+.practice-run { align-self: flex-start; min-height: 42px; font-size: 12px; }
+.output-panel { overflow: hidden; border: 1px solid #29332c; border-radius: 8px; background: #090c0a; }
+.output-panel > .practice-label { padding: 10px 12px; border-bottom: 1px solid #202822; }
+.output-text { min-height: 95px; overflow: auto; border: 0; border-radius: 0; color: #cbd8cf; white-space: pre-wrap; overflow-wrap: anywhere; }
 .workspace-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 15px; }
 .tip-card { display: flex; align-items: center; gap: 9px; color: #748078; }
 .tip-symbol { display: grid; place-items: center; flex: 0 0 auto; width: 17px; height: 17px; border: 1px solid #384b3d; border-radius: 50%; color: #a6f3c1; font-family: Georgia, serif; font-size: 11px; font-style: italic; }
@@ -213,8 +225,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .run-steps { grid-template-columns: 1fr; gap: 1px; margin: 0 9px 9px; }
   .run-step { padding: 8px 10px; }
   .run-step small { white-space: normal; }
-  .compiler-frame-wrap { min-height: 820px; overscroll-behavior: contain; }
-  .compiler-frame { height: 860px; touch-action: pan-y; }
+  .practice-flow { gap: 10px; padding: 9px; }
+  .code-editor { min-height: 300px; font-size: 12px; }
+  .stdin-editor { min-height: 72px; font-size: 16px; }
+  .practice-run { align-self: stretch; justify-content: center; min-height: 44px; }
   .compiler-footer { padding: 0 9px; font-size: 8px; }
   .workspace-bottom { align-items: flex-start; flex-direction: column; }
   .question-stepper { align-self: flex-end; }
